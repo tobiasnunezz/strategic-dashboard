@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="level">
+    <div class="level-item has-text-centered">
+        <div><p class="heading">Total</p><p class="title">{{ stats.total }}</p></div>
+    </div>
+    <div class="level-item has-text-centered">
+        <div><p class="heading">In Progress</p><p class="title has-text-info">{{ stats.in_progress }}</p></div>
+    </div>
+    <div class="level-item has-text-centered">
+        <div><p class="heading">Completed</p><p class="title has-text-success">{{ stats.completed }}</p></div>
+    </div>
+    <div class="level-item has-text-centered">
+        <div><p class="heading">Not Started</p><p class="title has-text-warning">{{ stats.not_started }}</p></div>
+    </div>
+</div>
+
+{% if user.is_staff %}
+<div class="mb-4"><a href="{% url 'objective_create' %}" class="button is-primary">New Objective</a></div>
+{% endif %}
+
+{% for obj in objectives %}
+<div class="card mb-4">
+    <header class="card-header">
+        <p class="card-header-title">{{ obj.title }}</p>
+        <span class="card-header-icon">
+            <span class="tag is-{{ obj.status|cut:' ' }}">{{ obj.status }}</span>
+        </span>
+    </header>
+    <div class="card-content">
+        <div class="content">{{ obj.description|truncatewords:30 }}</div>
+        {% for kr in obj.key_results.all %}
+        <article class="media">
+            <div class="media-content">
+                <div class="content">
+                    <p><strong>{{ kr.description }}</strong> {{ kr.current_value }}/{{ kr.target_value }}</p>
+                    <progress class="progress is-small is-primary" value="{{ kr.get_progress_percentage }}" max="100">
+                        {{ kr.get_progress_percentage|floatformat:0 }}%
+                    </progress>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </div>
+    <footer class="card-footer">
+        <a href="{% url 'objective_detail' obj.pk %}" class="card-footer-item">View Details</a>
+    </footer>
+</div>
+{% empty %}
+<div class="notification is-light">No objectives yet.</div>
+{% endfor %}
+{% endblock %}

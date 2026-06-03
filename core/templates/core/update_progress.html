@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="title">Update Progress</h1>
+<div class="box">
+    <p><strong>Key Result:</strong> {{ key_result.description }}</p>
+    <p><strong>Current:</strong> {{ key_result.current_value }} / {{ key_result.target_value }}</p>
+    <p><strong>Type:</strong> {{ key_result.get_result_type_display }}</p>
+</div>
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="field">
+        <label class="label">{{ field.label }}</label>
+        <div class="control">{{ field }}</div>
+        {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+    </div>
+    {% endfor %}
+    <div class="field"><button type="submit" class="button is-link">Update</button></div>
+</form>
+{% endblock %}

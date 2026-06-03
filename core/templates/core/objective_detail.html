@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="breadcrumb" aria-label="breadcrumbs">
+    <ul>
+        <li><a href="{% url 'dashboard' %}">Dashboard</a></li>
+        <li class="is-active"><a href="#">{{ objective.title }}</a></li>
+    </ul>
+</nav>
+
+<div class="box">
+    <h1 class="title">{{ objective.title }}</h1>
+    <p>{{ objective.description }}</p>
+    <p class="mt-2"><strong>Owner:</strong> {{ objective.owner|default:"Unassigned" }}</p>
+    <p><strong>Status:</strong> <span class="tag is-{{ objective.status }}">{{ objective.status }}</span></p>
+    {% if objective.target_date %}<p><strong>Target:</strong> {{ objective.target_date }}</p>{% endif %}
+</div>
+
+<h2 class="title is-4">Key Results</h2>
+{% for kr in objective.key_results.all %}
+<div class="card mb-3">
+    <div class="card-content">
+        <div class="level">
+            <div class="level-left">
+                <div>
+                    <strong>{{ kr.description }}</strong>
+                    <br><small>{{ kr.current_value }} / {{ kr.target_value }} ({{ kr.get_result_type_display }})</small>
+                </div>
+            </div>
+            <div class="level-right">
+                <a href="{% url 'update_progress' kr.pk %}" class="button is-small is-link">Update</a>
+            </div>
+        </div>
+        <progress class="progress is-primary" value="{{ kr.get_progress_percentage }}" max="100">
+            {{ kr.get_progress_percentage|floatformat:0 }}%
+        </progress>
+
+        {% if kr.logs.all %}
+        <table class="table is-fullwidth is-narrow is-striped">
+            <thead>
+                <tr><th>Date</th><th>User</th><th>From</th><th>To</th><th>Note</th></tr>
+            </thead>
+            <tbody>
+                {% for log in kr.logs.all|slice:":10" %}
+                <tr>
+                    <td>{{ log.created_at|date:"Y-m-d H:i" }}</td>
+                    <td>{{ log.user|default:"-" }}</td>
+                    <td>{{ log.previous_value }}</td>
+                    <td>{{ log.new_value }}</td>
+                    <td>{{ log.note|truncatewords:10 }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
